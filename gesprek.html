@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gespreksstructuur – Frans</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js"></script>
+<script src="data/phrases.js"></script>
+</head>
+<body>
+<main>
+<nav class="top"></nav>
+<h1>Gespreksstructuur</h1>
+<p class="lede">Zes stappen die voor elk gesprek werken, in deel 1 én deel 2 van het examen.</p>
+<ol class="steps" id="over"></ol>
+
+<div class="box key"><b>Zo onthoud je het: stel jezelf zes vragen</b>
+<p id="mnem"></p>
+<p>Oefen het zonder te kijken. Ken je de zes vragen, dan weet je altijd wat er nu komt.</p></div>
+
+<div class="box"><b>Stap 6 is een mini-ketting</b>
+<p><b>Prioriteit → toestemming → voorstel → haalbaar? → wie doet wat → samenvatten</b></p>
+<p>Zegt de cliënt “ja, maar…”? Ga dan niet terug naar je voorstel, maar toon eerst begrip: <i>Je comprends. Quel moment serait possible pour vous ?</i></p></div>
+
+<h2>Kernzinnen per stap</h2>
+<p>Leer eerst de zinnen met een <span class="star">★</span>. Kies daarna per stap zelf wat je natuurlijk vindt klinken.</p>
+<div class="bar"><button id="v" class="on">vous</button><button id="t">tu</button><button id="k">★ alleen kern</button><button id="h">Verberg Frans</button></div>
+<p class="nl">Tip: <b>vous</b> is de veilige keuze in deel 2. In onze dialoog met Théo gebruiken we <b>tu</b>.</p>
+<div id="list"></div>
+
+<h2 id="redding">Reddingszinnen</h2>
+<p>Stilvallen mag. In het Nederlands verdergaan liever niet. Met deze zinnen blijf je in het Frans.</p>
+<div id="resc"></div>
+
+<h2>Zeg dit liever niet</h2>
+<table>
+<tr><th>Vermijd</th><th>Waarom?</th><th>Beter</th></tr>
+<tr><td>Ne vous inquiétez pas, tout va s’arranger.</td><td>Valse belofte</td><td class="fr">Je comprends que cette incertitude soit difficile à vivre.</td></tr>
+<tr><td>Pourquoi vous ne demandez pas d’aide ?</td><td>Klinkt als een verwijt</td><td class="fr">Qu’est-ce qui rend cela difficile ?</td></tr>
+<tr><td>Vous êtes désespérée.</td><td>Te zeker over een gevoel</td><td class="fr">Vous semblez très découragée. C’est bien cela ?</td></tr>
+<tr><td>Vous devez contacter le CPAS.</td><td>Een bevel</td><td class="fr">Vous pourriez contacter le CPAS. Qu’en pensez-vous ?</td></tr>
+<tr><td>Qu’est-ce que vous voulez ?</td><td>Kan bruusk klinken</td><td class="fr">Qu’attendez-vous surtout de cet entretien ?</td></tr>
+<tr><td>un drogué, un joueur compulsif</td><td>Een etiket</td><td class="fr">une personne qui a une consommation problématique</td></tr>
+</table>
+<p class="src">Gebaseerd op cursus hoofdstuk 2 tot 7 en de examenopbouw op p. 112. De tu-vormen en de meeste reddingszinnen zijn eigen aanvulling.</p>
+<script>
+(function () {
+  var tu = false, kern = false, hide = false, $ = function (i) { return document.getElementById(i); };
+  $('over').innerHTML = STEPS.map(function (s) { return '<li><a href="#' + s.id + '"><b>' + s.n + '. ' + s.nl + ' <span class="nl" lang="fr">(' + s.fr + ')</span></b></a>' + s.why + '</li>'; }).join('');
+  $('mnem').innerHTML = STEPS.map(function (s) { return s.n + '. <b>' + s.q + '</b>'; }).join('<br>');
+  function rows(ph) {
+    return '<ul class="phr">' + ph.filter(function (p) { return !kern || p[3]; }).map(function (p) {
+      var f = tu && p[1] ? p[1] : p[0];
+      return '<li><div class="' + (hide ? 'hid' : '') + '" lang="fr"><span>' + (p[3] ? '<span class="star" title="kernzin">★</span> ' : '') + esc(f) + sayBtn(f) + '</span></div><span class="nl">' + esc(p[2]) + '</span></li>'; }).join('') + '</ul>';
+  }
+  function draw() {
+    $('list').innerHTML = STEPS.map(function (s) { return '<h3 id="' + s.id + '">' + s.n + '. ' + s.nl + '</h3>' + rows(s.ph); }).join('');
+    $('resc').innerHTML = RESCUE.map(function (s) { return '<h3>' + s.t + '</h3>' + rows(s.ph); }).join('');
+    $('v').className = tu ? '' : 'on'; $('t').className = tu ? 'on' : ''; $('k').className = kern ? 'on' : ''; $('h').className = hide ? 'on' : '';
+  }
+  $('v').onclick = function () { tu = false; draw(); }; $('t').onclick = function () { tu = true; draw(); };
+  $('k').onclick = function () { kern = !kern; draw(); }; $('h').onclick = function () { hide = !hide; draw(); };
+  document.addEventListener('click', function (e) { var c = e.target.closest('.hid'); if (c) c.classList.remove('hid'); });
+  draw(); if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+})();
+</script>
+</main>
+</body>
+</html>

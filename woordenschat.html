@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woordenschat – Frans</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js"></script>
+<script src="data/vocab.js"></script>
+</head>
+<body>
+<main>
+<nav class="top"></nav>
+<h1>Woordenschat</h1>
+<p class="lede"><span id="tot"></span> Begin met de kernwoorden (★).</p>
+<div class="box key"><b>Zo pak je het aan</b><ul>
+<li>Eén thema per dag, eerst alleen de ★.</li>
+<li>Verberg het Frans en zeg het woord hardop. Tik om te controleren.</li>
+<li>Maak met elk moeilijk woord één zin die een cliënt zou zeggen. Zo onthoud je het voor een gesprek.</li>
+</ul></div>
+<div class="bar"><input type="search" id="q" placeholder="Zoek Frans of Nederlands" aria-label="Zoeken"><select id="th" aria-label="Thema"><option value="">Alle thema’s</option></select></div>
+<div class="bar"><button id="k">★ alleen kern</button><button id="hf">Verberg Frans</button><button id="hn">Verberg Nederlands</button><a class="btn" href="oefenen.html#kaarten">Flitskaarten</a></div>
+<div id="out"></div>
+<p class="src">Woorden uit de cursus, de slides, de gespreksfiches en de opdrachten. Waar de cursus geen vertaling geeft, is die zelf toegevoegd. De keuze van de kernwoorden is van ons, niet van de docent.</p>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, kern = false, hf = false, hn = false;
+  var n = 0, kn = 0; VOCAB.forEach(function (g) { n += g.items.length; g.items.forEach(function (w) { if (w.k) kn++; }); $('th').insertAdjacentHTML('beforeend', '<option value="' + g.id + '">' + g.title + '</option>'); });
+  $('tot').textContent = n + ' woorden en uitdrukkingen in ' + VOCAB.length + ' thema’s, waarvan ' + kn + ' kernwoorden.';
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/’/g, "'"); }
+  function draw() {
+    var q = norm($('q').value.trim()), th = $('th').value, h = '';
+    VOCAB.forEach(function (g) {
+      if (th && g.id !== th) return;
+      var it = g.items.filter(function (w) { return (!kern || w.k) && (!q || norm(w.fr + ' ' + w.nl).indexOf(q) >= 0); });
+      if (!it.length) return;
+      var f = g.id === 'vl';
+      h += '<h2 id="' + g.id + '">' + g.title + '</h2><p class="src">' + it.length + ' items · bron: ' + g.src + '</p><table class="vt">' + it.map(function (w) {
+        return '<tr><td lang="fr" class="' + (hf ? 'hid' : '') + '"><span>' + (w.k ? '<span class="star">★</span> ' : '') + esc(w.fr) + (f ? '' : sayBtn(w.fr)) + '</span></td><td' + (f ? ' lang="fr"' : '') + ' class="' + (hn ? 'hid' : '') + '"><span>' + esc(w.nl) + (f ? sayBtn(w.nl) : '') + '</span></td></tr>'; }).join('') + '</table>';
+    });
+    $('out').innerHTML = h || '<p>Niets gevonden. Probeer een korter woord.</p>';
+    $('k').className = kern ? 'on' : ''; $('hf').className = hf ? 'on' : ''; $('hn').className = hn ? 'on' : '';
+  }
+  $('q').oninput = draw; $('th').onchange = draw;
+  $('k').onclick = function () { kern = !kern; draw(); };
+  $('hf').onclick = function () { hf = !hf; if (hf) hn = false; draw(); }; $('hn').onclick = function () { hn = !hn; if (hn) hf = false; draw(); };
+  document.addEventListener('click', function (e) { var c = e.target.closest('.hid'); if (c) c.classList.remove('hid'); });
+  if (location.hash) $('th').value = location.hash.slice(1);
+  draw();
+})();
+</script>
+</main>
+</body>
+</html>

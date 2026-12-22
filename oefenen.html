@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefenen – Frans</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js"></script>
+<script src="data/vocab.js"></script>
+<script src="data/phrases.js"></script>
+<script src="data/guides.js"></script>
+</head>
+<body>
+<main>
+<nav class="top"></nav>
+<h1>Oefenen</h1>
+<p class="lede">Altijd hardop. In je hoofd klinkt het beter dan het is.</p>
+<div class="bar"><a class="btn" href="#guide">Dialogue guidé</a><a class="btn" href="#snel">Snel reageren</a><a class="btn" href="#invul">Invulzinnen</a><a class="btn" href="#kaarten">Flitskaarten</a></div>
+
+<h2 id="guide">Dialogue guidé per thema</h2>
+<p>Zo werkt deel 2 van het examen: de cliënt spreekt Frans, jouw opdracht staat in het Nederlands. Samen oefenen? Eén leest de cliënt, de ander is hulpverlener en bekijkt het antwoord pas achteraf.</p>
+<div class="bar"><select id="gs" aria-label="Thema"></select><button id="gall">Alle antwoorden tonen</button></div>
+<div id="gout"></div>
+
+<h2 id="snel">Snel reageren</h2>
+<p>Eén losse situatie uit een willekeurig thema. Probeer binnen vijf seconden te beginnen.</p>
+<div id="rout"></div><div class="bar"><button class="primary" id="rn">Volgende</button><button id="rs">Toon mogelijk antwoord</button></div>
+
+<h2 id="invul">Invulzinnen per thema</h2>
+<p>Zeg de hele zin hardop en tik dan op het streepje.</p>
+<div id="iout"></div>
+
+<h2 id="kaarten">Flitskaarten</h2>
+<div class="bar"><select id="fs" aria-label="Kaartenset"></select><select id="fd" aria-label="Richting"><option value="nl">Nederlands → Frans</option><option value="fr">Frans → Nederlands</option></select><button id="fk" class="on">★ alleen kern</button></div>
+<div class="flash" id="card" aria-live="polite"></div>
+<div class="bar"><button class="primary" id="fshow">Draai om</button><button id="fok">Ken ik</button><button id="fno">Nog niet</button><span class="nl" id="fst"></span></div>
+<p class="nl">Wat je “Nog niet” geeft, komt later in de reeks terug. <a href="#kaarten" id="freset">Voortgang van deze set wissen</a></p>
+<p class="src">De modelantwoorden zijn voorbeelden, geen enige juiste oplossing. De situaties zijn zelf gemaakt naar het model van de cursus, dus het zijn geen echte examenkaarten.</p>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  function turn(t, i, open) { return '<div class="turn"><p lang="fr"><b>' + (i !== '' ? i + '. ' : '') + 'Cliënt:</b> ' + esc(t[0]) + sayBtn(t[0]) + '</p><p class="inst"><b>Jij:</b> ' + esc(t[1]) + '</p><details' + (open ? ' open' : '') + '><summary>Mogelijk antwoord</summary><p class="model" lang="fr">' + esc(t[2]) + sayBtn(t[2]) + '</p></details></div>'; }
+  // guide
+  $('gs').innerHTML = GUIDES.map(function (g, i) { return '<option value="' + i + '">' + g.title + '</option>'; }).join('');
+  function dg() { var g = GUIDES[+$('gs').value]; $('gout').innerHTML = '<p><b>' + g.who + '</b> · spreek aan met <b>' + g.form + '</b> · <a href="woordenschat.html#' + (g.id === 'won' ? 'won' : g.id) + '">woorden bij dit thema</a></p>' + g.t.map(function (t, i) { return turn(t, i + 1); }).join(''); $('gall').textContent = 'Alle antwoorden tonen'; }
+  $('gs').onchange = dg; dg();
+  $('gall').onclick = function () { var d = $('gout').querySelectorAll('details'), o = !d[0].open; d.forEach(function (x) { x.open = o; }); this.textContent = o ? 'Alle antwoorden verbergen' : 'Alle antwoorden tonen'; };
+  // snel
+  var all = [], last = -1; GUIDES.forEach(function (g) { g.t.forEach(function (t) { all.push([g, t]); }); });
+  function rnd() { var i; do { i = Math.floor(Math.random() * all.length); } while (i === last); last = i; $('rout').innerHTML = '<p class="nl">' + all[i][0].title + ' · ' + all[i][0].form + '</p>' + turn(all[i][1], ''); }
+  $('rn').onclick = rnd; $('rs').onclick = function () { $('rout').querySelector('details').open = true; }; rnd();
+  // invul
+  $('iout').innerHTML = GUIDES.map(function (g) { return '<details><summary>' + g.title + '</summary><ul class="phr">' + g.gap.map(function (x) { var p = x[0].split('___'); return '<li><span lang="fr">' + esc(p[0]) + '<span class="gap" role="button" tabindex="0" data-a="' + esc(x[1]) + '">?</span>' + esc(p[1]) + '</span><span class="nl">' + esc(x[2]) + '</span></li>'; }).join('') + '</ul></details>'; }).join('');
+  function fill(e) { var g = e.target.closest('.gap'); if (g && (e.type === 'click' || e.key === 'Enter')) g.textContent = g.textContent === '?' ? g.getAttribute('data-a') : '?'; }
+  $('iout').onclick = fill; $('iout').onkeydown = fill;
+  // flitskaarten
+  var sets = {}, opts = '';
+  function ph(list) { var r = []; list.forEach(function (s) { s.ph.forEach(function (p) { r.push({ fr: p[0], nl: p[2], k: p[3] }); }); }); return r; }
+  sets.zinnen = ph(STEPS); sets.redding = ph(RESCUE);
+  opts = '<option value="zinnen">Kernzinnen per stap</option><option value="redding">Reddingszinnen</option>';
+  VOCAB.forEach(function (g) { sets[g.id] = g.items; opts += '<option value="' + g.id + '">' + g.title + '</option>'; });
+  $('fs').innerHTML = opts;
+  var known = JSON.parse(store.get('fr-cards') || '{}'), kern = true, deck = [], total = 0, flipped = false;
+  function key(w) { return $('fs').value + '|' + w.fr; }
+  function build() {
+    var s = sets[$('fs').value], f = s.filter(function (w) { return !kern || w.k; }); if (!f.length) f = s; total = f.length;
+    deck = f.filter(function (w) { return !known[key(w)]; });
+    for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    flipped = false; show();
+  }
+  function show() {
+    $('fst').textContent = (total - deck.length) + ' van ' + total + ' gekend';
+    ['fshow', 'fok', 'fno'].forEach(function (b) { $(b).disabled = !deck.length; });
+    if (!deck.length) { $('card').innerHTML = '<div class="big">Deze set ken je.</div><p>Kies een andere set of wis de voortgang.</p>'; return; }
+    var w = deck[0], a = $('fd').value, vl = $('fs').value === 'vl', front = a === 'nl' ? w.nl : w.fr, back = a === 'nl' ? w.fr : w.nl;
+    function sp(x) { return x === w.fr || vl ? sayBtn(x) : ''; }
+    $('card').innerHTML = '<div class="big">' + esc(front) + sp(front) + '</div>' + (flipped ? '<hr style="width:60%;border:0;border-top:1px solid var(--line)"><div class="big">' + esc(back) + sp(back) + '</div>' : '');
+  }
+  $('fshow').onclick = function () { flipped = !flipped; show(); };
+  $('fok').onclick = function () { known[key(deck[0])] = 1; store.set('fr-cards', JSON.stringify(known)); deck.shift(); flipped = false; show(); };
+  $('fno').onclick = function () { var w = deck.shift(); deck.splice(Math.min(4, deck.length), 0, w); flipped = false; show(); };
+  $('fk').onclick = function () { kern = !kern; this.className = kern ? 'on' : ''; build(); };
+  $('fs').onchange = build; $('fd').onchange = function () { flipped = false; show(); };
+  $('freset').onclick = function (e) { e.preventDefault(); sets[$('fs').value].forEach(function (w) { delete known[key(w)]; }); store.set('fr-cards', JSON.stringify(known)); build(); };
+  build();
+  if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+})();
+</script>
+</main>
+</body>
+</html>
